@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Injured Auto Workers By State</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#f7f4f3; }
+  .vis-sn-state { max-width:760px; margin:0 auto; padding:24px; background:#f7f4f3; }
+  .vis-sn-state * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+  .vis-sn-state .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .vis-sn-state .eyebrow .tick { width:18px; height:3px; background:#e27a36; }
+  .vis-sn-state .eyebrow span { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+  .vis-sn-state h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+  .vis-sn-state .sub { font-size:19px; color:#262626; margin:0 0 14px; line-height:1.35; }
+  .vis-sn-state .legend { display:flex; flex-wrap:wrap; gap:18px; margin:0 0 10px; }
+  .vis-sn-state .legend span { display:flex; align-items:center; gap:7px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+  .vis-sn-state .legend i { width:14px; height:14px; display:inline-block; }
+  .vis-sn-state .box { position:relative; height:400px; }
+  .vis-sn-state .foot { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:10px; }
+  .vis-sn-state .src { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+  @media (max-width:480px) {
+    .vis-sn-state { padding:16px 12px; }
+    .vis-sn-state h1 { font-size:24px; }
+    .vis-sn-state .sub { font-size:15px; }
+    .vis-sn-state .legend span { font-size:12px; }
+    .vis-sn-state .box { height:340px; }
+  }
+</style>
+</head>
+<body>
+<div class="vis-sn-state">
+  <div class="eyebrow"><div class="tick"></div><span>ISignal Charts</span></div>
+  <h1>Four In Five Injured Auto Workers In Maharashtra Had No ESIC Card Until Injured</h1>
+  <p class="sub">Share of injured automobile supply-chain workers assisted by Safe in India Foundation, by state</p>
+  <div class="legend">
+    <span><i style="background:#142157"></i>Maharashtra</span>
+    <span><i style="background:#2e989e"></i>Haryana</span>
+  </div>
+  <div class="box"><canvas id="chart-sn-state"></canvas></div>
+  <div class="foot">
+    <p class="src"><strong>Source:</strong> SafetyNiti 2026, Safe in India Foundation</p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;display:inline-block;line-height:0;">
+      <img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal" style="height:24px;width:auto;display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15, lab = mobile ? 12 : 15;
+    var valueLabels = {
+      id: 'valueLabels',
+      afterDatasetsDraw: function (chart) {
+        var ctx = chart.ctx;
+        ctx.save();
+        ctx.font = lab + 'px "Fira Sans Condensed", sans-serif';
+        ctx.fillStyle = '#262626';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        chart.data.datasets.forEach(function (ds, i) {
+          chart.getDatasetMeta(i).data.forEach(function (bar, j) {
+            ctx.fillText(ds.data[j] + '%', bar.x, bar.y - 5);
+          });
+        });
+        ctx.restore();
+      }
+    };
+    new Chart(document.getElementById('chart-sn-state'), {
+      type: 'bar',
+      data: {
+        labels: [['Contract', 'workers'], mobile ? ['No ESIC card', 'until injured'] : ['No ESIC card', 'until injured']],
+        datasets: [
+          { label: 'Maharashtra', data: [81, 79], backgroundColor: '#142157', barPercentage: 0.85, categoryPercentage: 0.7 },
+          { label: 'Haryana', data: [60, 58], backgroundColor: '#2e989e', barPercentage: 0.85, categoryPercentage: 0.7 }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        animation: false,
+        layout: { padding: { top: 24 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          y: {
+            min: 0, max: 100,
+            grid: { color: 'rgba(0,0,0,0.06)' }, border: { display: false },
+            ticks: { stepSize: 20, padding: 4, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, callback: function (v) { return v + '%'; } },
+            title: { display: true, text: 'Share of injured workers (%)', color: '#262626', font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 }, padding: { top: 0, bottom: 2 } }
+          },
+          x: {
+            offset: true,
+            grid: { display: false }, border: { color: '#262626' },
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick } }
+          }
+        }
+      },
+      plugins: [valueLabels]
+    });
+  }
+  if (window.Chart) init();
+  else { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js'; s.onload = init; document.head.appendChild(s); }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>

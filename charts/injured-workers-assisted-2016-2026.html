@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Injured Workers Assisted By SII, 2016-2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#f7f4f3; }
+  .vis-sn-assisted { max-width:760px; margin:0 auto; padding:24px; background:#f7f4f3; }
+  .vis-sn-assisted * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+  .vis-sn-assisted .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .vis-sn-assisted .eyebrow .tick { width:18px; height:3px; background:#e27a36; }
+  .vis-sn-assisted .eyebrow span { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+  .vis-sn-assisted h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+  .vis-sn-assisted .sub { font-size:19px; color:#262626; margin:0 0 14px; line-height:1.35; }
+  .vis-sn-assisted .legend { display:flex; flex-wrap:wrap; gap:18px; margin:0 0 10px; }
+  .vis-sn-assisted .legend span { display:flex; align-items:center; gap:7px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+  .vis-sn-assisted .legend i { width:18px; height:3px; display:inline-block; }
+  .vis-sn-assisted .box { position:relative; height:420px; }
+  .vis-sn-assisted .note { font-size:12px; color:#5C5C5C; margin:10px 0 0; font-style:italic; }
+  .vis-sn-assisted .foot { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:8px; }
+  .vis-sn-assisted .src { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+  @media (max-width:480px) {
+    .vis-sn-assisted { padding:16px 12px; }
+    .vis-sn-assisted h1 { font-size:24px; }
+    .vis-sn-assisted .sub { font-size:15px; }
+    .vis-sn-assisted .legend span { font-size:12px; }
+    .vis-sn-assisted .box { height:380px; }
+  }
+</style>
+</head>
+<body>
+<div class="vis-sn-assisted">
+  <div class="eyebrow"><div class="tick"></div><span>ISignal Charts</span></div>
+  <h1>1,800+ Injured Automobile Workers Assisted By SII In 2026</h1>
+  <p class="sub">Injured workers assisted by Safe in India Foundation with ESIC healthcare and compensation, by sector</p>
+  <div class="legend">
+    <span><i style="background:#142157"></i>Automobile sector</span>
+    <span><i style="background:#2e989e"></i>Other sectors</span>
+  </div>
+  <div class="box"><canvas id="chart-sn-assisted"></canvas></div>
+  <p class="note">Note: 2026 data are up to September.</p>
+  <div class="foot">
+    <p class="src"><strong>Source:</strong> SafetyNiti 2026, Safe in India Foundation</p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;display:inline-block;line-height:0;">
+      <img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal" style="height:24px;width:auto;display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15, lab = mobile ? 12 : 15;
+    var years = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', ['2026', '(till Sep)']];
+    var auto = [286, 588, 556, 537, 285, 756, 1156, 1442, 1594, 1729, 1808];
+    var other = [58, 115, 60, 85, 42, 229, 190, 368, 491, 785, 994];
+    var last = auto.length - 1;
+    var dashLast = function (ctx) { return ctx.p1DataIndex === last ? [6, 4] : undefined; };
+    var valueLabels = {
+      id: 'valueLabels',
+      afterDatasetsDraw: function (chart) {
+        var ctx = chart.ctx;
+        ctx.save();
+        ctx.font = lab + 'px "Fira Sans Condensed", sans-serif';
+        ctx.textAlign = 'center';
+        chart.data.datasets.forEach(function (ds, i) {
+          chart.getDatasetMeta(i).data.forEach(function (pt, j) {
+            if (j !== 0 && j !== last) return;
+            ctx.fillStyle = i === 0 ? '#142157' : '#1f6b70';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(ds.data[j].toLocaleString('en-IN'), pt.x, pt.y - 9);
+          });
+        });
+        ctx.restore();
+      }
+    };
+    new Chart(document.getElementById('chart-sn-assisted'), {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: 'Automobile sector', data: auto, borderColor: '#142157', backgroundColor: '#142157', borderWidth: mobile ? 2.5 : 3, pointRadius: mobile ? 4 : 5, pointBorderColor: '#fff', pointBorderWidth: 2, segment: { borderDash: dashLast } },
+          { label: 'Other sectors', data: other, borderColor: '#2e989e', backgroundColor: '#2e989e', borderWidth: mobile ? 2.5 : 3, pointRadius: mobile ? 4 : 5, pointBorderColor: '#fff', pointBorderWidth: 2, segment: { borderDash: dashLast } }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        animation: false,
+        layout: { padding: { top: 24, right: 8 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          y: {
+            min: 0, max: 2000,
+            grid: { color: 'rgba(0,0,0,0.06)' }, border: { display: false },
+            ticks: { stepSize: 500, padding: 4, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, callback: function (v) { return v.toLocaleString('en-IN'); } },
+            title: { display: true, text: 'Injured workers assisted', color: '#262626', font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 }, padding: { top: 0, bottom: 2 } }
+          },
+          x: {
+            offset: true,
+            grid: { display: false }, border: { color: '#262626' },
+            ticks: { color: '#262626', maxRotation: 0, autoSkip: false, font: { family: 'Fira Sans Condensed', size: tick } }
+          }
+        }
+      },
+      plugins: [valueLabels]
+    });
+  }
+  if (window.Chart) init();
+  else { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js'; s.onload = init; document.head.appendChild(s); }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
