@@ -30,7 +30,7 @@
 <body>
 <div class="vis-unpaid-time-use">
   <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
-  <h1>Average Daily Time Spent On Unpaid Domestic and Caregiving Services (minutes)</h1>
+  <h1>Average Time Spent On Unpaid Caregiving &amp; Domestic Services</h1>
   <div class="legend">
     <span><i style="background:#142157;"></i>Women</span>
     <span><i style="background:#2e989e;"></i>Men</span>
@@ -48,9 +48,7 @@
   function init() {
     var mobile = window.innerWidth < 480;
     var tick = mobile ? 12 : 15;
-    var cats = mobile
-      ? [['Unpaid domestic', 'services'], ['Unpaid caregiving', 'services']]
-      : [['Unpaid domestic services', 'for household members'], ['Unpaid caregiving services', 'for household members']];
+    var cats = ['Caregiving Services', 'Domestic Services'];
     var labelColours = ['#142157', '#1f6b70']; // teal darkened for label contrast on #ffffff
 
     var endLabels = {
@@ -75,8 +73,8 @@
       data: {
         labels: cats,
         datasets: [
-          { label: 'Women', data: [289, 137], backgroundColor: '#142157', barPercentage: 0.85, categoryPercentage: 0.7 },
-          { label: 'Men', data: [88, 75], backgroundColor: '#2e989e', barPercentage: 0.85, categoryPercentage: 0.7 }
+          { label: 'Women', data: [137, 289], backgroundColor: '#142157', barPercentage: 0.85, categoryPercentage: 0.7 },
+          { label: 'Men', data: [75, 88], backgroundColor: '#2e989e', barPercentage: 0.85, categoryPercentage: 0.7 }
         ]
       },
       options: {
