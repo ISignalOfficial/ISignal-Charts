@@ -33,11 +33,11 @@
   <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
   <h1>Palna Crèches Approved & Operational, July 2026</h1>
   <div class="legend">
-    <span><i style="background:#2e989e;"></i>Approved</span>
-    <span><i style="background:#142157;"></i>Operational</span>
+    <span><i style="background:#2e989e;"></i>Approved AWCCs</span>
+    <span><i style="background:#142157;"></i>Operational AWCCs</span>
   </div>
   <div class="chart-wrap"><canvas id="chart-palna-creches"></canvas></div>
-  <p class="note">Note: Uttar Pradesh and Rajasthan have not submitted any proposals for crèches under the scheme.</p>
+  <p class="note">*Uttar Pradesh and Rajasthan have not submitted any proposals for AWCCs under the scheme.</p>
   <div class="footer">
     <p class="source src"><strong>Source:</strong> Ministry of Women and Child Development <a href="https://sansad.in/getFile/annex/271/AU468_2Pvgty.pdf?source=pqars#page=3" target="_blank" rel="noopener noreferrer">reply</a> to the Rajya Sabha, July 2026</p>
     <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
@@ -83,6 +83,7 @@
     ['Maharashtra', 345, 0],
     ['West Bengal', 10, 0]
   ];
+  rows = rows.filter(function (r) { return r[1] >= 100; });
   rows.sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; });
 
   function init() {
@@ -91,7 +92,7 @@
     var fmt = function (v) { return v.toLocaleString('en-IN'); };
     var labels = rows.map(function (r) {
       if (mobile && r[3]) return r[3];
-      if (!mobile && r[0].length > 30) return 'DNH and Daman and Diu';
+      if (!mobile && r[0].length > 30) return ['Dadra and Nagar Haveli,', 'and Daman and Diu'];
       return r[0];
     });
     var approved = rows.map(function (r) { return r[1]; });
