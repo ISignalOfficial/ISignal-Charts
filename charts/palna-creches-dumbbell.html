@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .vis-palna-creches-db { max-width:700px; margin:0 auto; padding:24px; background:#ffffff; }
+    .vis-palna-creches-db * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+    .vis-palna-creches-db .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .vis-palna-creches-db .eyebrow-tick { width:18px; height:3px; background:#e27a36; }
+    .vis-palna-creches-db .eyebrow-text { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-creches-db h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 14px; line-height:1.15; }
+    .vis-palna-creches-db .btns { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+    .vis-palna-creches-db .btns button { font-family:'Fira Sans Condensed', sans-serif; font-size:15px; font-weight:700; padding:6px 12px; border:1.5px solid #142157; background:#fff; color:#142157; border-radius:3px; cursor:pointer; }
+    .vis-palna-creches-db .btns button.on { background:#142157; color:#fff; }
+    .vis-palna-creches-db .legend { display:flex; gap:20px; margin:0 0 8px; flex-wrap:wrap; }
+    .vis-palna-creches-db .legend span { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-creches-db .legend i { display:inline-block; width:14px; height:14px; }
+    .vis-palna-creches-db .chart-wrap { position:relative; width:100%; }
+    .vis-palna-creches-db .note { font-size:12px; color:#5C5C5C; margin:8px 0 0; font-style:italic; }
+    .vis-palna-creches-db .footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:8px; }
+    .vis-palna-creches-db .source { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+    .vis-palna-creches-db .source a { color:#898989; }
+    @media (max-width:480px) {
+      .vis-palna-creches-db { padding:16px; }
+      .vis-palna-creches-db h1 { font-size:24px; }
+      .vis-palna-creches-db .btns button { font-size:12px; padding:5px 8px; }
+      .vis-palna-creches-db .legend span { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vis-palna-creches-db">
+  <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
+  <h1>Palna Crèches Approved &amp; Operational, July 2026</h1>
+  <div class="legend">
+    <span><i style="background:#2e989e;border-radius:50%;"></i>Approved AWCCs</span>
+    <span><i style="background:#142157;border-radius:50%;"></i>Operational AWCCs</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-palna-creches-db"></canvas></div>
+  <p class="note">*Uttar Pradesh and Rajasthan have not submitted any proposals for AWCCs under the scheme.</p>
+  <div class="footer">
+    <p class="source src"><strong>Source:</strong> Ministry of Women and Child Development <a href="https://sansad.in/getFile/annex/271/AU468_2Pvgty.pdf?source=pqars#page=3" target="_blank" rel="noopener noreferrer">reply</a> to the Rajya Sabha, July 2026</p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
+      <img src="https://isignalofficial.github.io/ISignal-Charts/isignal-logo.png" alt="ISignal" style="height:24px; width:auto; display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  var rows = [
+    ['Andaman and Nicobar Islands', 8, 7], ['Andhra Pradesh', 108, 0], ['Arunachal Pradesh', 86, 0],
+    ['Assam', 500, 50], ['Bihar', 504, 504], ['Chandigarh', 210, 210], ['Chhattisgarh', 1500, 186],
+    ['Delhi', 611, 502], ['Goa', 11, 11], ['Gujarat', 25, 0], ['Haryana', 628, 628],
+    ['Himachal Pradesh', 152, 152], ['Jammu & Kashmir', 317, 170], ['Jharkhand', 1024, 12],
+    ['Kerala', 504, 219], ['Ladakh', 7, 6], ['Lakshadweep', 8, 0], ['Madhya Pradesh', 448, 0],
+    ['Manipur', 702, 0], ['Meghalaya', 1238, 84], ['Mizoram', 200, 200], ['Nagaland', 500, 471],
+    ['Odisha', 1000, 0], ['Puducherry', 86, 0], ['Punjab', 148, 144], ['Sikkim', 25, 25],
+    ['Tamil Nadu', 600, 0], ['Telangana', 1033, 8],
+    ['Dadra and Nagar Haveli, and Daman and Diu', 190, 107], ['Tripura', 114, 114],
+    ['Uttarakhand', 202, 198], ['Karnataka', 1664, 164], ['Maharashtra', 345, 0], ['West Bengal', 10, 0]
+  ];
+  rows.sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; });
+
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15;
+    var r = mobile ? 5 : 6;
+    var fmt = function (v) { return v.toLocaleString('en-IN'); };
+    var canvas = document.getElementById('chart-palna-creches-db');
+    canvas.parentNode.style.height = (rows.length * (mobile ? 32 : 26) + 70) + 'px';
+
+    function label(name) {
+      if (name.indexOf('Dadra') === 0) return mobile ? ['Dadra and Nagar', 'Haveli, and', 'Daman and Diu'] : 'Dadra and Nagar Haveli, and Daman and Diu';
+      if (mobile && name.indexOf('Andaman') === 0) return ['Andaman and', 'Nicobar Islands'];
+      return name;
+    }
+
+    var dots = {
+      id: 'dots',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx, x = chart.scales.x;
+        c.save();
+        chart.getDatasetMeta(0).data.forEach(function (bar, i) {
+          var row = rows[i], y = bar.y;
+          var xa = x.getPixelForValue(row[1]), xo = x.getPixelForValue(row[2]);
+          c.beginPath(); c.arc(xa, y, r, 0, 2 * Math.PI); c.fillStyle = '#2e989e'; c.fill();
+          c.beginPath(); c.arc(xo, y, r, 0, 2 * Math.PI); c.fillStyle = '#142157'; c.fill();
+          c.font = '700 ' + tick + 'px "Fira Sans Condensed", sans-serif';
+          c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#142157';
+          c.fillText(fmt(row[2]) + ' / ' + fmt(row[1]), xa + r + 5, y);
+        });
+        c.restore();
+      }
+    };
+
+    new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: rows.map(function (row) { return label(row[0]); }),
+        datasets: [{ data: rows.map(function (row) { return [row[2], row[1]]; }), backgroundColor: '#b8bfd6', barThickness: 2 }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: mobile ? 72 : 96 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: {
+            beginAtZero: true, max: 1800, position: 'top',
+            ticks: { stepSize: mobile ? 600 : 300, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, padding: 4, callback: fmt },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            border: { display: false },
+            title: { display: true, text: 'Number of AWCCs', color: '#262626', padding: { top: 0, bottom: 2 },
+                     font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 } }
+          },
+          y: {
+            offset: true,
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, autoSkip: false },
+            grid: { display: false },
+            border: { color: '#262626' }
+          }
+        }
+      },
+      plugins: [dots]
+    });
+  }
+  if (window.Chart) { init(); }
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
