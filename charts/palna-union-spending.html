@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .vis-palna-spending { max-width:700px; margin:0 auto; padding:24px; background:#ffffff; }
+    .vis-palna-spending * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+    .vis-palna-spending .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .vis-palna-spending .eyebrow-tick { width:18px; height:3px; background:#e27a36; }
+    .vis-palna-spending .eyebrow-text { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-spending h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+    .vis-palna-spending .subtitle { font-size:19px; color:#262626; margin:0 0 16px; line-height:1.35; }
+    .vis-palna-spending .legend { display:flex; gap:20px; margin:0 0 8px; flex-wrap:wrap; }
+    .vis-palna-spending .legend span { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-spending .legend i { display:inline-block; width:14px; height:14px; }
+    .vis-palna-spending .chart-wrap { position:relative; width:100%; }
+    .vis-palna-spending .note { font-size:12px; color:#5C5C5C; margin:8px 0 0; font-style:italic; }
+    .vis-palna-spending .footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:8px; }
+    .vis-palna-spending .source { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+    .vis-palna-spending .source a { color:#898989; }
+    @media (max-width:480px) {
+      .vis-palna-spending { padding:16px; }
+      .vis-palna-spending h1 { font-size:24px; }
+      .vis-palna-spending .subtitle { font-size:15px; }
+      .vis-palna-spending .legend { gap:12px; }
+      .vis-palna-spending .legend span { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vis-palna-spending">
+  <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
+  <h1>Rs 145.26 Crore Spent On Palna Against Rs 435.11 Crore Budget Estimate, 2022-26</h1>
+  <div class="legend">
+    <span><i style="background:#9CA3AF;"></i>Budget estimate</span>
+    <span><i style="background:#6eb1cf;"></i>Revised estimate</span>
+    <span><i style="background:#142157;"></i>Expenditure</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-palna-spending"></canvas></div>
+  <p class="note">Note: Revised estimate and expenditure for 2025-26 are as on July 2026.</p>
+  <div class="footer">
+    <p class="source"><strong>Source:</strong> Government replies to Lok Sabha, <a href="https://sansad.in/getFile/loksabhaquestions/annex/186/AS182_sORvhL.pdf?source=pqals#page=3" target="_blank" rel="noopener noreferrer">December 2025</a>; and Rajya Sabha, <a href="https://sansad.in/getFile/annex/271/AU468_2Pvgty.pdf?source=pqars#page=2" target="_blank" rel="noopener noreferrer">July 2026</a></p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
+      <img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal" style="height:24px; width:auto; display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  var years = ['2022-23', '2023-24', '2024-25', '2025-26'];
+  var series = [
+    { label: 'Budget estimate', data: [75, 85, 150.11, 125], color: '#9CA3AF' },
+    { label: 'Revised estimate', data: [35, 85, 45.17, 32.39], color: '#6eb1cf' },
+    { label: 'Expenditure', data: [4.68, 64.15, 45.17, 31.26], color: '#142157' }
+  ];
+
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15;
+    var fmt = function (v) { return v.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+    var canvas = document.getElementById('chart-palna-spending');
+    canvas.parentNode.style.height = (mobile ? 380 : 430) + 'px';
+
+    var endLabels = {
+      id: 'endLabels',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx;
+        c.save();
+        c.font = '400 ' + tick + 'px "Fira Sans Condensed", sans-serif';
+        c.fillStyle = '#262626';
+        chart.data.datasets.forEach(function (ds, i) {
+          chart.getDatasetMeta(i).data.forEach(function (bar, j) {
+            var t = fmt(ds.data[j]);
+            if (mobile) {
+              // columns are too narrow on phones: run labels upward
+              c.save();
+              c.translate(bar.x, bar.y - 4);
+              c.rotate(-Math.PI / 2);
+              c.textAlign = 'left';
+              c.textBaseline = 'middle';
+              c.fillText(t, 0, 0);
+              c.restore();
+            } else {
+              c.textAlign = 'center';
+              c.textBaseline = 'bottom';
+              c.fillText(t, bar.x, bar.y - 4);
+            }
+          });
+        });
+        c.restore();
+      }
+    };
+
+    new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: series.map(function (s) {
+          return { label: s.label, data: s.data, backgroundColor: s.color, barPercentage: 0.92, categoryPercentage: 0.85 };
+        })
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: mobile ? 200 : 175,
+            ticks: { stepSize: mobile ? 50 : 25, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, padding: 4 },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            border: { display: false },
+            title: { display: true, text: 'Rs crore', color: '#262626', padding: { top: 0, bottom: 2 },
+                     font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 } }
+          },
+          x: {
+            offset: true,
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick } },
+            grid: { display: false },
+            border: { color: '#262626' }
+          }
+        }
+      },
+      plugins: [endLabels]
+    });
+  }
+  if (window.Chart) { init(); }
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>

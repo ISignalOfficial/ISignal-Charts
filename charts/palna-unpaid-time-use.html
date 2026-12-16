@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .vis-unpaid-time-use { max-width:700px; margin:0 auto; padding:24px; background:#ffffff; }
+    .vis-unpaid-time-use * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+    .vis-unpaid-time-use .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .vis-unpaid-time-use .eyebrow-tick { width:18px; height:3px; background:#e27a36; }
+    .vis-unpaid-time-use .eyebrow-text { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-unpaid-time-use h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+    .vis-unpaid-time-use .subtitle { font-size:19px; color:#262626; margin:0 0 16px; line-height:1.35; }
+    .vis-unpaid-time-use .legend { display:flex; gap:20px; margin:0 0 8px; flex-wrap:wrap; }
+    .vis-unpaid-time-use .legend span { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-unpaid-time-use .legend i { display:inline-block; width:14px; height:14px; }
+    .vis-unpaid-time-use .chart-wrap { position:relative; width:100%; }
+    .vis-unpaid-time-use .footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:12px; }
+    .vis-unpaid-time-use .source { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+    .vis-unpaid-time-use .source a { color:#898989; }
+    @media (max-width:480px) {
+      .vis-unpaid-time-use { padding:16px; }
+      .vis-unpaid-time-use h1 { font-size:24px; }
+      .vis-unpaid-time-use .subtitle { font-size:15px; }
+      .vis-unpaid-time-use .legend span { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vis-unpaid-time-use">
+  <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
+  <h1>Women Spend 289 Minutes A Day On Unpaid Domestic Services, Men 88</h1>
+  <div class="legend">
+    <span><i style="background:#142157;"></i>Women</span>
+    <span><i style="background:#2e989e;"></i>Men</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-unpaid-time-use"></canvas></div>
+  <div class="footer">
+    <p class="source"><strong>Source:</strong> <a href="https://mospi.gov.in/sites/default/files/publication_reports/TUS_Report_2024_28.03.2025F.pdf#page=40" target="_blank" rel="noopener noreferrer">Time-Use in India 2024</a>, Ministry of Statistics and Programme Implementation</p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
+      <img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal" style="height:24px; width:auto; display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15;
+    var cats = mobile
+      ? [['Unpaid domestic', 'services'], ['Unpaid caregiving', 'services']]
+      : [['Unpaid domestic services', 'for household members'], ['Unpaid caregiving services', 'for household members']];
+    var labelColours = ['#142157', '#1f6b70']; // teal darkened for label contrast on #ffffff
+
+    var endLabels = {
+      id: 'endLabels',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx;
+        c.save();
+        c.font = '700 ' + tick + 'px "Fira Sans Condensed", sans-serif';
+        c.textBaseline = 'middle';
+        chart.data.datasets.forEach(function (ds, i) {
+          chart.getDatasetMeta(i).data.forEach(function (bar, j) {
+            c.fillStyle = labelColours[i];
+            c.fillText(ds.data[j].toLocaleString('en-IN') + ' min', bar.x + 6, bar.y);
+          });
+        });
+        c.restore();
+      }
+    };
+
+    new Chart(document.getElementById('chart-unpaid-time-use').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: cats,
+        datasets: [
+          { label: 'Women', data: [289, 137], backgroundColor: '#142157', barPercentage: 0.85, categoryPercentage: 0.7 },
+          { label: 'Men', data: [88, 75], backgroundColor: '#2e989e', barPercentage: 0.85, categoryPercentage: 0.7 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: mobile ? 1.1 : 1.9,
+        layout: { padding: { right: mobile ? 56 : 72 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: {
+            beginAtZero: true,
+            max: 350,
+            ticks: { stepSize: mobile ? 100 : 50, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, padding: 4,
+                     callback: function (v) { return v.toLocaleString('en-IN'); } },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            border: { display: false },
+            title: { display: true, text: 'Minutes per day', color: '#262626', padding: { top: 0, bottom: 2 },
+                     font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 } }
+          },
+          y: {
+            offset: true,
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick } },
+            grid: { display: false },
+            border: { color: '#262626' }
+          }
+        }
+      },
+      plugins: [endLabels]
+    });
+  }
+  if (window.Chart) { init(); }
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
