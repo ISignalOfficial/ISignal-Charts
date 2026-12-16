@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .vis-palna-share { max-width:700px; margin:0 auto; padding:24px; background:#ffffff; }
+    .vis-palna-share * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+    .vis-palna-share .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .vis-palna-share .eyebrow-tick { width:18px; height:3px; background:#e27a36; }
+    .vis-palna-share .eyebrow-text { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-share h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+    .vis-palna-share .subtitle { font-size:19px; color:#262626; margin:0 0 16px; line-height:1.35; }
+    .vis-palna-share .legend { display:flex; gap:20px; margin:0 0 8px; flex-wrap:wrap; }
+    .vis-palna-share .legend span { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-share .legend i { display:inline-block; width:14px; height:14px; }
+    .vis-palna-share .chart-wrap { position:relative; width:100%; }
+    .vis-palna-share .footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:12px; }
+    .vis-palna-share .source { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+    @media (max-width:480px) {
+      .vis-palna-share { padding:16px; }
+      .vis-palna-share h1 { font-size:24px; }
+      .vis-palna-share .subtitle { font-size:15px; }
+      .vis-palna-share .legend span { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vis-palna-share">
+  <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
+  <h1>Centre Bears 60% Of Palna Costs In General States, 90% In North-Eastern States</h1>
+  <div class="legend">
+    <span><i style="background:#142157;"></i>Centre's share</span>
+    <span><i style="background:#2e989e;"></i>State/UT share</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-palna-share"></canvas></div>
+  <div class="footer">
+    <p class="source"><strong>Source:</strong> </p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
+      <img src="https://www.isignal.in/images/logo.png?v=1" alt="ISignal" style="height:24px; width:auto; display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15;
+    var labels = mobile
+      ? ['General States', ['North-Eastern and', 'Special Category', 'States'], ['UTs with', 'Legislature'], ['UTs without', 'Legislature']]
+      : ['General States', ['North-Eastern and', 'Special Category States'], 'UTs with Legislature', 'UTs without Legislature'];
+    var canvas = document.getElementById('chart-palna-share');
+    canvas.parentNode.style.height = (mobile ? 300 : 320) + 'px';
+
+    var inLabels = {
+      id: 'inLabels',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx;
+        c.save();
+        c.font = '700 ' + tick + 'px "Fira Sans Condensed", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = '#ffffff';
+        chart.data.datasets.forEach(function (ds, d) {
+          chart.getDatasetMeta(d).data.forEach(function (bar, i) {
+            if (ds.data[i] === 0) return;
+            var t = ds.data[i] + '%';
+            if (Math.abs(bar.x - bar.base) < c.measureText(t).width + 8) {
+              // segment too narrow: place the label just past the bar end
+              c.textAlign = 'left'; c.fillStyle = '#1f6b70';
+              c.fillText(t, bar.x + 4, bar.y);
+              c.textAlign = 'center'; c.fillStyle = '#ffffff';
+            } else {
+              c.fillText(t, bar.base + (bar.x - bar.base) / 2, bar.y);
+            }
+          });
+        });
+        c.restore();
+      }
+    };
+
+    new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: "Centre's share", data: [60, 90, 60, 100], backgroundColor: '#142157', barPercentage: 0.8, categoryPercentage: 0.9 },
+          { label: 'State/UT share', data: [40, 10, 40, 0], backgroundColor: '#2e989e', barPercentage: 0.8, categoryPercentage: 0.9 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: mobile ? 30 : 0 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: {
+            stacked: true,
+            beginAtZero: true,
+            max: 100,
+            ticks: { stepSize: mobile ? 50 : 25, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, padding: 4,
+                     callback: function (v) { return v + '%'; } },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            border: { display: false },
+            title: { display: true, text: 'Share of cost (%)', color: '#262626', padding: { top: 0, bottom: 2 },
+                     font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 } }
+          },
+          y: {
+            stacked: true,
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick } },
+            grid: { display: false },
+            border: { color: '#262626' }
+          }
+        }
+      },
+      plugins: [inLabels]
+    });
+  }
+  if (window.Chart) { init(); }
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
