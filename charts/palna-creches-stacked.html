@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .vis-palna-creches-stk { max-width:700px; margin:0 auto; padding:24px; background:#ffffff; }
+    .vis-palna-creches-stk * { box-sizing:border-box; font-family:'Fira Sans', sans-serif; }
+    .vis-palna-creches-stk .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .vis-palna-creches-stk .eyebrow-tick { width:18px; height:3px; background:#e27a36; }
+    .vis-palna-creches-stk .eyebrow-text { font-size:11px; font-weight:700; color:#e27a36; letter-spacing:0.08em; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-creches-stk h1 { font-size:34px; font-weight:700; color:#262626; margin:0 0 8px; line-height:1.15; }
+    .vis-palna-creches-stk .subtitle { font-size:19px; color:#262626; margin:0 0 16px; line-height:1.35; }
+    .vis-palna-creches-stk .legend { display:flex; gap:20px; margin:0 0 8px; flex-wrap:wrap; }
+    .vis-palna-creches-stk .legend span { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#262626; font-family:'Fira Sans Condensed', sans-serif; }
+    .vis-palna-creches-stk .legend i { display:inline-block; width:14px; height:14px; }
+    .vis-palna-creches-stk .chart-wrap { position:relative; width:100%; }
+    .vis-palna-creches-stk .note { font-size:12px; color:#5C5C5C; margin:8px 0 0; font-style:italic; }
+    .vis-palna-creches-stk .footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:8px; }
+    .vis-palna-creches-stk .source { font-size:12px; color:#898989; margin:0; line-height:1.5; }
+    .vis-palna-creches-stk .source a { color:#898989; }
+    @media (max-width:480px) {
+      .vis-palna-creches-stk { padding:16px; }
+      .vis-palna-creches-stk h1 { font-size:24px; }
+      .vis-palna-creches-stk .subtitle { font-size:15px; }
+      .vis-palna-creches-stk .legend span { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vis-palna-creches-stk">
+  <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
+  <h1>4,172 Of 14,708 Approved Palna Crèches Operational In July 2026</h1>
+  <div class="legend">
+    <span><i style="background:#142157;"></i>Operational</span>
+    <span><i style="background:#b9dfe1;"></i>Approved, not operational</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-palna-creches-stk"></canvas></div>
+  <p class="note">Note: Uttar Pradesh and Rajasthan have not submitted any proposals for crèches under the scheme.</p>
+  <div class="footer">
+    <p class="source"><strong>Source:</strong> Ministry of Women and Child Development <a href="https://sansad.in/getFile/annex/271/AU468_2Pvgty.pdf?source=pqars#page=3" target="_blank" rel="noopener noreferrer">reply</a> to the Rajya Sabha, July 2026</p>
+    <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
+      <img src="https://isignalofficial.github.io/ISignal-Charts/isignal-logo.png" alt="ISignal" style="height:24px; width:auto; display:block;">
+    </a>
+  </div>
+</div>
+<script>
+(function () {
+  var rows = [
+    ['Andaman and Nicobar Islands', 8, 7, 'A&N Islands'],
+    ['Andhra Pradesh', 108, 0],
+    ['Arunachal Pradesh', 86, 0],
+    ['Assam', 500, 50],
+    ['Bihar', 504, 504],
+    ['Chandigarh', 210, 210],
+    ['Chhattisgarh', 1500, 186],
+    ['Delhi', 611, 502],
+    ['Goa', 11, 11],
+    ['Gujarat', 25, 0],
+    ['Haryana', 628, 628],
+    ['Himachal Pradesh', 152, 152],
+    ['Jammu & Kashmir', 317, 170],
+    ['Jharkhand', 1024, 12],
+    ['Kerala', 504, 219],
+    ['Ladakh', 7, 6],
+    ['Lakshadweep', 8, 0],
+    ['Madhya Pradesh', 448, 0],
+    ['Manipur', 702, 0],
+    ['Meghalaya', 1238, 84],
+    ['Mizoram', 200, 200],
+    ['Nagaland', 500, 471],
+    ['Odisha', 1000, 0],
+    ['Puducherry', 86, 0],
+    ['Punjab', 148, 144],
+    ['Sikkim', 25, 25],
+    ['Tamil Nadu', 600, 0],
+    ['Telangana', 1033, 8],
+    ['Dadra and Nagar Haveli and Daman and Diu', 190, 107, 'DNH and DD'],
+    ['Tripura', 114, 114],
+    ['Uttarakhand', 202, 198],
+    ['Karnataka', 1664, 164],
+    ['Maharashtra', 345, 0],
+    ['West Bengal', 10, 0]
+  ];
+  rows.sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; });
+
+  function init() {
+    var mobile = window.innerWidth < 480;
+    var tick = mobile ? 12 : 15;
+    var fmt = function (v) { return v.toLocaleString('en-IN'); };
+    var labels = rows.map(function (r) {
+      if (mobile && r[3]) return r[3];
+      if (!mobile && r[0].length > 30) return 'DNH and Daman and Diu';
+      return r[0];
+    });
+    var approved = rows.map(function (r) { return r[1]; });
+    var operational = rows.map(function (r) { return r[2]; });
+
+    var canvas = document.getElementById('chart-palna-creches-stk');
+    canvas.parentNode.style.height = (rows.length * (mobile ? 22 : 24) + 60) + 'px';
+
+    var endLabels = {
+      id: 'endLabels',
+      afterDatasetsDraw: function (chart) {
+        var c = chart.ctx;
+        var ends = chart.getDatasetMeta(1).data; // end of stacked bar = approved
+        c.save();
+        c.font = '700 ' + tick + 'px "Fira Sans Condensed", sans-serif';
+        c.textBaseline = 'middle';
+        c.fillStyle = '#142157';
+        ends.forEach(function (bar, i) {
+          c.fillText(fmt(operational[i]) + ' / ' + fmt(approved[i]), bar.x + 5, bar.y);
+        });
+        c.restore();
+      }
+    };
+
+    new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Operational', data: operational, backgroundColor: '#142157', barPercentage: 0.9, categoryPercentage: 0.85 },
+          { label: 'Approved, not operational', data: rows.map(function (r) { return r[1] - r[2]; }), backgroundColor: '#b9dfe1', barPercentage: 0.9, categoryPercentage: 0.85 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: mobile ? 70 : 96 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: {
+            stacked: true,
+            beginAtZero: true,
+            max: 1800,
+            position: 'top',
+            ticks: { stepSize: mobile ? 600 : 300, color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, padding: 4, callback: fmt },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            border: { display: false },
+            title: { display: true, text: 'Number of crèches', color: '#262626', padding: { top: 0, bottom: 2 },
+                     font: { family: 'Fira Sans Condensed', size: tick - 2, weight: 700, lineHeight: 1 } }
+          },
+          y: {
+            stacked: true,
+            offset: true,
+            ticks: { color: '#262626', font: { family: 'Fira Sans Condensed', size: tick }, autoSkip: false },
+            grid: { display: false },
+            border: { color: '#262626' }
+          }
+        }
+      },
+      plugins: [endLabels]
+    });
+  }
+  if (window.Chart) { init(); }
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
