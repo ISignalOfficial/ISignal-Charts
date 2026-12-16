@@ -34,12 +34,12 @@
   <div class="eyebrow"><div class="eyebrow-tick"></div><span class="eyebrow-text">ISignal Charts</span></div>
   <h1>Union Government Spending On Palna Scheme</h1>
   <div class="legend">
-    <span><i style="background:#9CA3AF;"></i>Budget estimate</span>
-    <span><i style="background:#6eb1cf;"></i>Revised estimate</span>
+    <span><i style="background:#9CA3AF;"></i>Budget Estimate</span>
+    <span><i style="background:#6eb1cf;"></i>Revised Estimate</span>
     <span><i style="background:#142157;"></i>Expenditure</span>
   </div>
   <div class="chart-wrap"><canvas id="chart-palna-spending"></canvas></div>
-  <p class="note">Note: Revised estimate and expenditure for 2025-26 are as on July 2026.</p>
+  <p class="note">Note: 2025-26 Revised Estimate and Expenditure as on July 2026.</p>
   <div class="footer">
     <p class="source src"><strong>Source:</strong> Government replies to Lok Sabha, <a href="https://sansad.in/getFile/loksabhaquestions/annex/186/AS182_sORvhL.pdf?source=pqals#page=3" target="_blank" rel="noopener noreferrer">December 2025</a>; and Rajya Sabha, <a href="https://sansad.in/getFile/annex/271/AU468_2Pvgty.pdf?source=pqars#page=2" target="_blank" rel="noopener noreferrer">July 2026</a></p>
     <a href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; display:inline-block; line-height:0;">
@@ -51,15 +51,15 @@
 (function () {
   var years = ['2022-23', '2023-24', '2024-25', '2025-26'];
   var series = [
-    { label: 'Budget estimate', data: [75, 85, 150.11, 125], color: '#9CA3AF' },
-    { label: 'Revised estimate', data: [35, 85, 45.17, 32.39], color: '#6eb1cf' },
+    { label: 'Budget Estimate', data: [75, 85, 150.11, 125], color: '#9CA3AF' },
+    { label: 'Revised Estimate', data: [35, 85, 45.17, 32.39], color: '#6eb1cf' },
     { label: 'Expenditure', data: [4.68, 64.15, 45.17, 31.26], color: '#142157' }
   ];
 
   function init() {
     var mobile = window.innerWidth < 480;
     var tick = mobile ? 12 : 15;
-    var fmt = function (v) { return v.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+    var fmt = function (v) { return v.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 1 }); };
     var canvas = document.getElementById('chart-palna-spending');
     canvas.parentNode.style.height = (mobile ? 380 : 430) + 'px';
 
