@@ -14,8 +14,12 @@ body { margin: 0; background: #fff; }
 .vis-srinagar-aqi .brand span { font: 700 11px 'Fira Sans Condensed', sans-serif; color: #e27a36; letter-spacing: 0.08em; }
 .vis-srinagar-aqi h1 { font-size: 34px; font-weight: 700; color: #262626; margin: 0 0 18px; line-height: 1.15; }
 .vis-srinagar-aqi .plot { position: relative; height: 380px; }
-.vis-srinagar-aqi .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
-.vis-srinagar-aqi .legend span { display: inline-flex; align-items: center; gap: 6px; font: 700 15px 'Fira Sans Condensed', sans-serif; color: #262626; }
+.vis-srinagar-aqi .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-bottom: 10px; }
+.vis-srinagar-aqi .legend button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 700 15px 'Fira Sans Condensed', sans-serif; color: #262626; }
+.vis-srinagar-aqi .legend button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vis-srinagar-aqi .legend button.off { opacity: 0.45; }
+.vis-srinagar-aqi .legend .hint { font: 400 14px 'Fira Sans Condensed', sans-serif; color: #6b6b6b; }
+.vis-srinagar-aqi .legend .hint b { font-weight: 400; }
 .vis-srinagar-aqi .legend i { width: 18px; height: 4px; border-radius: 2px; }
 .vis-srinagar-aqi .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .vis-srinagar-aqi .src { font-size: 12px; color: #898989; margin: 0; line-height: 1.5; }
@@ -26,8 +30,10 @@ body { margin: 0; background: #fff; }
   .vis-srinagar-aqi { padding: 16px; }
   .vis-srinagar-aqi h1 { font-size: 24px; }
   .vis-srinagar-aqi .plot { height: 300px; }
-  .vis-srinagar-aqi .legend { gap: 6px 12px; }
-  .vis-srinagar-aqi .legend span { font-size: 13px; }
+  .vis-srinagar-aqi .legend { gap: 0 12px; }
+  .vis-srinagar-aqi .legend button { font-size: 13px; }
+  .vis-srinagar-aqi .legend .hint { flex-basis: 100%; font-size: 13px; }
+  .vis-srinagar-aqi .legend .hint b { display: none; }
 }
 </style>
 </head>
@@ -60,10 +66,46 @@ body { margin: 0; background: #fff; }
   // Labelled points (year-month index). Tooltips carry the rest.
   const labels = { '2024-0': 'above', '2025-8': 'below', '2025-10': 'above', '2026-9': 'above' };
   const mobile = () => window.innerWidth < 480;
-  const INK = '#262626', FONT = "'Fira Sans Condensed', sans-serif";
+  const INK_NAVY = '#142157', INK = '#262626', FONT = "'Fira Sans Condensed', sans-serif";
 
-  document.getElementById('legend-srinagar-aqi').innerHTML = years.map(y =>
-    '<span><i style="background:' + colours[y] + '"></i>' + y + '</span>').join('');
+  // Selecting a year turns it navy and fades the rest. Selecting it again resets.
+  let selected = null;
+  const FADED = '#dfe3ee';
+  const colour = y => !selected ? colours[y] : y === selected ? INK_NAVY : FADED;
+
+  // All years: the fixed key points. One year: its first, last, highest and lowest months.
+  function labelSide(y, i) {
+    if (!selected) return labels[y + '-' + i];
+    if (y !== selected) return null;
+    const v = byYear[y], n = v.length - 1;
+    if (i === v.indexOf(Math.max(...v))) return 'above';
+    if (i === v.indexOf(Math.min(...v))) return 'below';
+    if (i === 0) return v[0] < v[1] ? 'below' : 'above';
+    if (i === n) return v[n] < v[n - 1] ? 'below' : 'above';
+    return null;
+  }
+
+  const legend = document.getElementById('legend-srinagar-aqi');
+  years.forEach(y => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<i></i>' + y;
+    b.addEventListener('click', () => { selected = selected === y ? null : y; paintLegend(); draw(); });
+    legend.appendChild(b);
+  });
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  legend.appendChild(hint);
+  function paintLegend() {
+    legend.querySelectorAll('button').forEach((b, d) => {
+      const y = years[d];
+      b.setAttribute('aria-pressed', String(selected === y));
+      b.classList.toggle('off', !!selected && selected !== y);
+      b.querySelector('i').style.background = selected === y ? INK_NAVY : colours[y];
+    });
+    hint.innerHTML = '<b>–</b> ' + (selected ? 'Select ' + selected + ' again to see all years' : 'Select a year to highlight it');
+  }
+  paintLegend();
 
   const keyLabels = {
     id: 'keyLabels',
@@ -75,7 +117,7 @@ body { margin: 0; background: #fff; }
       c.font = '700 ' + s + 'px ' + FONT;
       c.fillStyle = INK;
       years.forEach((y, d) => chart.getDatasetMeta(d).data.forEach((el, m) => {
-        const pos = labels[y + '-' + m];
+        const pos = labelSide(y, m);
         if (pos) c.fillText(byYear[y][m], el.x, el.y + (pos === 'above' ? -1 : 1) * (9 + s / 2));
       }));
       c.restore();
@@ -89,10 +131,10 @@ body { margin: 0; background: #fff; }
     chart = new Chart(document.getElementById('chart-srinagar-aqi'), {
       type: 'line',
       data: { labels: months, datasets: years.map((y, d) => ({
-        label: y, data: byYear[y], borderColor: colours[y], backgroundColor: colours[y],
-        borderWidth: y === '2026' ? (m ? 3 : 4) : (m ? 2 : 2.5), order: years.length - d,
+        label: y, data: byYear[y], borderColor: colour(y), backgroundColor: colour(y),
+        borderWidth: y === (selected || '2026') ? (m ? 3 : 4) : (m ? 2 : 2.5), order: y === selected ? 0 : years.length - d,
         tension: 0, borderJoinStyle: 'round', borderCapStyle: 'round',
-        pointRadius: byYear[y].map((v, i) => labels[y + '-' + i] ? (m ? 4 : 5) : 0), pointHoverRadius: 5,
+        pointRadius: byYear[y].map((v, i) => labelSide(y, i) ? (m ? 4 : 5) : 0), pointHoverRadius: selected && y !== selected ? 0 : 5,
         pointBorderColor: '#fff', pointBorderWidth: 2, clip: false
       })) },
       options: {
@@ -113,6 +155,7 @@ body { margin: 0; background: #fff; }
         plugins: {
           legend: { display: false },
           tooltip: {
+            filter: t => !selected || t.dataset.label === selected,
             backgroundColor: '#fff', titleColor: INK, bodyColor: INK, borderColor: '#c8c8c8', borderWidth: 1, padding: 10,
             boxWidth: 12, boxHeight: 4, boxPadding: 5, multiKeyBackground: '#fff',
             titleFont: { family: FONT, size: 14 }, bodyFont: { family: FONT, size: 14 },
