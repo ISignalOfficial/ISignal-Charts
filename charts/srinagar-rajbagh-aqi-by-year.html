@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Average AQI At Srinagar’s Rajbagh Station</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&family=Fira+Sans+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #fff; }
+.vis-srinagar-aqi { max-width: 700px; margin: 0 auto; padding: 24px; background: #fff; box-sizing: border-box; }
+.vis-srinagar-aqi * { box-sizing: border-box; font-family: 'Fira Sans', sans-serif; }
+.vis-srinagar-aqi .brand { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.vis-srinagar-aqi .tick { width: 18px; height: 3px; background: #e27a36; }
+.vis-srinagar-aqi .brand span { font: 700 11px 'Fira Sans Condensed', sans-serif; color: #e27a36; letter-spacing: 0.08em; }
+.vis-srinagar-aqi h1 { font-size: 34px; font-weight: 700; color: #262626; margin: 0 0 18px; line-height: 1.15; }
+.vis-srinagar-aqi .plot { position: relative; height: 380px; }
+.vis-srinagar-aqi .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+.vis-srinagar-aqi .legend span { display: inline-flex; align-items: center; gap: 6px; font: 700 15px 'Fira Sans Condensed', sans-serif; color: #262626; }
+.vis-srinagar-aqi .legend i { width: 18px; height: 4px; border-radius: 2px; }
+.vis-srinagar-aqi .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.vis-srinagar-aqi .src { font-size: 12px; color: #898989; margin: 0; line-height: 1.5; }
+.vis-srinagar-aqi .src a { color: inherit; text-decoration: underline; }
+.vis-srinagar-aqi .logo { flex-shrink: 0; display: inline-block; line-height: 0; }
+.vis-srinagar-aqi .logo img { height: 24px; width: auto; display: block; }
+@media (max-width: 480px) {
+  .vis-srinagar-aqi { padding: 16px; }
+  .vis-srinagar-aqi h1 { font-size: 24px; }
+  .vis-srinagar-aqi .plot { height: 300px; }
+  .vis-srinagar-aqi .legend { gap: 6px 12px; }
+  .vis-srinagar-aqi .legend span { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="vis-srinagar-aqi">
+  <div class="brand"><div class="tick"></div><span>ISignal Charts</span></div>
+  <h1>Monthly Average AQI At Srinagar’s Rajbagh Station</h1>
+  <div class="legend" id="legend-srinagar-aqi"></div>
+  <div class="plot"><canvas id="chart-srinagar-aqi" role="img" aria-label="Line chart of monthly average AQI at Srinagar’s Rajbagh station, one line per year, 2022 to 2026"></canvas></div>
+  <div class="foot">
+    <p class="src"><strong>Source:</strong> Jammu &amp; Kashmir Pollution Control Committee <a href="https://jkpcb.jk.gov.in/airquality.aspx" target="_blank" rel="noopener noreferrer">dashboard</a></p>
+    <a class="logo" href="https://www.isignal.in/" target="_blank" rel="noopener noreferrer"><img src="https://isignalofficial.github.io/ISignal-Charts/isignal-logo.png" alt="ISignal"></a>
+  </div>
+</div>
+<script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>');</script>
+<script>
+(function () {
+  // One line per year, January to December. 2026 runs to October.
+  const byYear = {
+    2022: [81, 96, 96, 71, 78, 77, 87, 77, 79, 93, 105, 103],
+    2023: [88, 91, 109, 88, 101, 92, 93, 74, 94, 89, 112, 112],
+    2024: [141, 101, 84, 80, 93, 81, 67, 60, 64, 76, 110, 139],
+    2025: [85, 80, 63, 58, 69, 53, 59, 63, 48, 68, 166, 120],
+    2026: [134, 127, 77, 55, 74, 55, 58, 63, 70, 107]
+  };
+  const colours = { 2022: '#b9c4e6', 2023: '#8c9ddb', 2024: '#5b74cc', 2025: '#2f4bb0', 2026: '#142157' };
+  const years = Object.keys(byYear);
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // Labelled points (year-month index). Tooltips carry the rest.
+  const labels = { '2024-0': 'above', '2025-8': 'below', '2025-10': 'above', '2026-9': 'above' };
+  const mobile = () => window.innerWidth < 480;
+  const INK = '#262626', FONT = "'Fira Sans Condensed', sans-serif";
+
+  document.getElementById('legend-srinagar-aqi').innerHTML = years.map(y =>
+    '<span><i style="background:' + colours[y] + '"></i>' + y + '</span>').join('');
+
+  const keyLabels = {
+    id: 'keyLabels',
+    afterDatasetsDraw(chart) {
+      const c = chart.ctx, s = mobile() ? 12 : 15;
+      c.save();
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = '700 ' + s + 'px ' + FONT;
+      c.fillStyle = INK;
+      years.forEach((y, d) => chart.getDatasetMeta(d).data.forEach((el, m) => {
+        const pos = labels[y + '-' + m];
+        if (pos) c.fillText(byYear[y][m], el.x, el.y + (pos === 'above' ? -1 : 1) * (9 + s / 2));
+      }));
+      c.restore();
+    }
+  };
+
+  let chart;
+  function draw() {
+    if (chart) chart.destroy();
+    const m = mobile(), tick = m ? 12 : 15;
+    chart = new Chart(document.getElementById('chart-srinagar-aqi'), {
+      type: 'line',
+      data: { labels: months, datasets: years.map((y, d) => ({
+        label: y, data: byYear[y], borderColor: colours[y], backgroundColor: colours[y],
+        borderWidth: y === '2026' ? (m ? 3 : 4) : (m ? 2 : 2.5), order: years.length - d,
+        tension: 0, borderJoinStyle: 'round', borderCapStyle: 'round',
+        pointRadius: byYear[y].map((v, i) => labels[y + '-' + i] ? (m ? 4 : 5) : 0), pointHoverRadius: 5,
+        pointBorderColor: '#fff', pointBorderWidth: 2, clip: false
+      })) },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: {
+            offset: true, border: { color: INK }, grid: { drawOnChartArea: false, color: INK, tickLength: 6, offset: false },
+            ticks: { autoSkip: false, maxRotation: 0, color: INK, font: { family: FONT, size: tick }, callback: v => months[v].slice(0, 3) }
+          },
+          y: {
+            min: 0, max: 200, border: { display: false },
+            grid: { color: 'rgba(0,0,0,0.06)', drawTicks: false },
+            ticks: { stepSize: 50, padding: 4, color: INK, font: { family: FONT, size: tick } },
+            title: { display: true, text: 'AQI', color: INK, font: { family: FONT, size: tick - 2, weight: 700, lineHeight: 1 }, padding: { top: 0, bottom: 2 } }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff', titleColor: INK, bodyColor: INK, borderColor: '#c8c8c8', borderWidth: 1, padding: 10,
+            boxWidth: 12, boxHeight: 4, boxPadding: 5, multiKeyBackground: '#fff',
+            titleFont: { family: FONT, size: 14 }, bodyFont: { family: FONT, size: 14 },
+            callbacks: { label: t => t.dataset.label + ': ' + t.raw }
+          }
+        }
+      },
+      plugins: [keyLabels]
+    });
+  }
+  draw();
+  if (document.fonts) Promise.all([document.fonts.load("400 15px 'Fira Sans Condensed'"), document.fonts.load("700 15px 'Fira Sans Condensed'")]).then(draw, draw);
+  let wasMobile = mobile();
+  window.addEventListener('resize', () => { if (mobile() !== wasMobile) { wasMobile = mobile(); draw(); } });
+})();
+</script>
+<script src="../copy-chart.js"></script>
+</body>
+</html>
